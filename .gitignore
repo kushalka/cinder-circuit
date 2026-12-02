@@ -1,0 +1,6 @@
+# Local hand-in output and play-test scratch, never part of the entry.
+out/
+_*.png
+_*.jpg
+*.cjs
+server.log
