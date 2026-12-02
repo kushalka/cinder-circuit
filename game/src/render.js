@@ -196,12 +196,12 @@ export function createRenderer(canvas) {
 
     // "FINISH" painted on the asphalt on the approach, so the line reads from the air.
     context.save();
-    context.translate(point[0] - tangent[0] * 46, point[1] - tangent[1] * 46);
+    context.translate(point[0] - tangent[0] * 52, point[1] - tangent[1] * 52);
     context.rotate(angle);
-    context.font = font(15, '800');
+    context.font = font(19, '800');
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    context.fillStyle = 'rgba(240,244,252,0.62)';
+    context.fillStyle = 'rgba(240,244,252,0.78)';
     context.fillText('F I N I S H', 0, 0);
     context.restore();
 
@@ -272,14 +272,33 @@ export function createRenderer(canvas) {
     context.save();
     context.translate(car.x, car.y);
     context.rotate(car.angle);
-    context.scale(1.12, 1.12);
+    context.scale(1.45, 1.45);
+
+    // Speed streaks behind a car that is really moving: the frame's own way of showing pace.
+    const pace = Math.hypot(car.vx, car.vy);
+    if (pace > 130) {
+      const tail = Math.min(24, pace * 0.06);
+      context.strokeStyle = `rgba(210,236,255,${0.10 + Math.min(0.22, pace / 1600)})`;
+      context.lineWidth = 1.6;
+      context.beginPath();
+      context.moveTo(-14, -4.4);
+      context.lineTo(-14 - tail, -4.4);
+      context.moveTo(-14, 4.4);
+      context.lineTo(-14 - tail * 0.7, 4.4);
+      context.stroke();
+    }
 
     // Shadow and a soft glow under the player's car so it is easy to follow.
     if (car.isPlayer) {
-      context.fillStyle = 'rgba(95,227,255,0.18)';
+      context.fillStyle = 'rgba(95,227,255,0.22)';
       context.beginPath();
-      context.arc(0, 0, 20, 0, Math.PI * 2);
+      context.arc(0, 0, 19, 0, Math.PI * 2);
       context.fill();
+      context.strokeStyle = 'rgba(95,227,255,0.75)';
+      context.lineWidth = 1.1;
+      context.beginPath();
+      context.arc(0, 0, 13.5, 0, Math.PI * 2);
+      context.stroke();
     }
     context.fillStyle = 'rgba(0,0,0,0.35)';
     context.beginPath();
@@ -391,7 +410,8 @@ export function createRenderer(canvas) {
     text('LAP', FIELD.width / 2 - 102, 43, 12, PALETTE.muted, 'left', '700');
     text(`${Math.min(RACE.laps, Math.max(1, player.laps))}`, FIELD.width / 2 - 104, 84, 40, PALETTE.text, 'left', '800');
     text(`/ ${RACE.laps}`, FIELD.width / 2 - 66, 84, 22, PALETTE.muted, 'left', '700');
-    text(formatTime(state.time - player.lapStart), FIELD.width / 2 + 102, 84, 20, PALETTE.amber, 'right', '700');
+    const lapTime = state.finished ? player.lastLap : state.time - player.lapStart;
+    text(formatTime(lapTime), FIELD.width / 2 + 102, 84, 20, PALETTE.amber, 'right', '700');
     text('LAP TIME', FIELD.width / 2 + 102, 43, 12, PALETTE.muted, 'right', '700');
 
     // Speed, top right.

@@ -135,8 +135,8 @@ export function createRace(seed) {
       const lapTime = state.time - car.lapStart;
       car.laps = laps;
       car.lapStart = state.time;
-      if (laps > 1) car.lastLap = lapTime;
-      if (laps > 1 && (car.bestLap === 0 || lapTime < car.bestLap)) car.bestLap = lapTime;
+      car.lastLap = lapTime;
+      if (car.bestLap === 0 || lapTime < car.bestLap) car.bestLap = lapTime;
       if (car.isPlayer) state.lapFlash = 1.6;
       if (car.isPlayer && car.laps >= RACE.laps && !state.finished) {
         car.finished = true;
